@@ -1,0 +1,126 @@
+/* =========================
+   СОЗДАНИЕ ТАБЛИЦ
+   ========================= */
+
+CREATE TABLE Boks (
+    boks_id INT PRIMARY KEY,
+    nimetus VARCHAR(50) NOT NULL UNIQUE,
+    asukoht VARCHAR(100) NOT NULL,
+    mahutavus INT NOT NULL CHECK (mahutavus > 0)
+);
+
+CREATE TABLE Loom (
+    loom_id INT PRIMARY KEY,
+    nimi VARCHAR(50) NOT NULL,
+    liik VARCHAR(50) NOT NULL,
+    tõug VARCHAR(50),
+    sugu VARCHAR(10) CHECK (sugu IN ('Isane','Emane')),
+    saabumise_kuupäev DATE DEFAULT CURRENT_DATE,
+    boks_id INT,
+    FOREIGN KEY (boks_id) REFERENCES Boks(boks_id)
+);
+
+CREATE TABLE Vabatahtlik (
+    vabatahtlik_id INT PRIMARY KEY,
+    nimi VARCHAR(50) NOT NULL,
+    kontakt VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE Korstus (
+    korstus_id INT PRIMARY KEY,
+    loom_id INT NOT NULL,
+    vabatahtlik_id INT NOT NULL,
+    kuupäev DATE NOT NULL,
+    kestus INT NOT NULL CHECK (kestus > 0),
+    FOREIGN KEY (loom_id) REFERENCES Loom(loom_id),
+    FOREIGN KEY (vabatahtlik_id) REFERENCES Vabatahtlik(vabatahtlik_id)
+);
+
+/* =========================
+   ДОПОЛНИТЕЛЬНАЯ ТАБЛИЦА
+   ========================= */
+
+CREATE TABLE Toit (
+    toit_id INT PRIMARY KEY,
+    nimetus VARCHAR(50) NOT NULL,
+    kogus_kg DECIMAL(5,2) CHECK (kogus_kg >= 0),
+    loom_id INT,
+    FOREIGN KEY (loom_id) REFERENCES Loom(loom_id)
+);
+
+/* =========================
+   ЗАПОЛНЕНИЕ ТАБЛИЦ
+   ========================= */
+
+INSERT INTO Boks VALUES
+(1,'Boks A','Tallinn',5),
+(2,'Boks B','Tartu',3),
+(3,'Boks C','Pärnu',4),
+(4,'Boks D','Narva',2),
+(5,'Boks E','Viljandi',6);
+
+INSERT INTO Loom VALUES
+(1,'Rex','Koer','Labrador','Isane','2024-01-10',1),
+(2,'Murka','Kass','Siiami','Emane','2024-02-15',2),
+(3,'Bella','Koer','Bulldog','Emane','2024-03-01',1),
+(4,'Max','Koer','Husky','Isane','2024-01-25',3),
+(5,'Kiisu','Kass','Pärsia','Emane','2024-02-20',2);
+
+INSERT INTO Vabatahtlik VALUES
+(1,'Anna','anna@email.com'),
+(2,'Marko','marko@email.com'),
+(3,'Liis','liis@email.com'),
+(4,'Karl','karl@email.com'),
+(5,'Eva','eva@email.com');
+
+INSERT INTO Korstus VALUES
+(1,1,1,'2024-04-01',2),
+(2,2,2,'2024-04-02',1),
+(3,3,3,'2024-04-03',3),
+(4,4,4,'2024-04-04',2),
+(5,5,5,'2024-04-05',1);
+
+INSERT INTO Toit VALUES
+(1,'Koeratoit',50.5,1),
+(2,'Kassitoit',30.0,2),
+(3,'Koeratoit Premium',20.0,3),
+(4,'Husky toit',25.0,4),
+(5,'Kass Maius',10.0,5);
+
+/* =========================
+   STORED PROCEDURES
+   ========================= */
+
+-- 1. Показать всех животных
+CREATE PROCEDURE GetAllAnimals
+AS
+BEGIN
+    SELECT * FROM Loom;
+END;
+
+-- 2. Показать животных по боксу
+CREATE PROCEDURE GetAnimalsByBoks
+    @boks INT
+AS
+BEGIN
+    SELECT * FROM Loom
+    WHERE boks_id = @boks;
+END;
+
+-- 3. Добавить нового волонтёра
+CREATE PROCEDURE AddVolunteer
+    @nimi VARCHAR(50),
+    @kontakt VARCHAR(100)
+AS
+BEGIN
+    INSERT INTO Vabatahtlik(nimi, kontakt)
+    VALUES (@nimi, @kontakt);
+END;
+
+/* =========================
+   ЗАПУСК ПРОЦЕДУР
+   ========================= */
+
+EXEC GetAllAnimals;
+EXEC GetAnimalsByBoks 1;
+EXEC AddVolunteer 'Mati','mati@email.com';
